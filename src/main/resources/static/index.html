@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stellar E-Store | Modern Shopping Experience</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Dynamic Notification Toasts -->
+    <div id="toast-container"></div>
+
+    <!-- Navigation Header -->
+    <nav>
+        <div class="logo" onclick="showView('catalog')">
+            <i class="fa-solid fa-gem"></i> Stellar E-Store
+        </div>
+        <div class="nav-links">
+            <span class="nav-item active" onclick="showView('catalog')" id="nav-catalog">
+                <i class="fa-solid fa-store"></i> Catalog
+            </span>
+            <span class="nav-item" onclick="showView('cart')" id="nav-cart">
+                <i class="fa-solid fa-cart-shopping"></i> Cart <span id="cart-badge" class="badge" style="background: var(--accent); color: white; display: none;">0</span>
+            </span>
+            <span class="nav-item" onclick="showView('wishlist')" id="nav-wishlist" style="display: none;">
+                <i class="fa-solid fa-heart"></i> Wishlist
+            </span>
+            <span class="nav-item" onclick="showView('addresses')" id="nav-addresses" style="display: none;">
+                <i class="fa-solid fa-location-dot"></i> Addresses
+            </span>
+            <span class="nav-item" onclick="showView('orders')" id="nav-orders" style="display: none;">
+                <i class="fa-solid fa-receipt"></i> Orders
+            </span>
+            <span class="nav-item" onclick="showView('admin')" id="nav-admin" style="display: none; border: 1px solid var(--warning); color: var(--warning);">
+                <i class="fa-solid fa-lock"></i> Admin
+            </span>
+            <button class="btn btn-primary" id="btn-login-nav" onclick="showView('auth')">
+                <i class="fa-solid fa-right-to-bracket"></i> Login
+            </button>
+            <button class="btn btn-secondary" id="btn-logout-nav" onclick="handleLogout()" style="display: none;">
+                <i class="fa-solid fa-power-off"></i> Logout
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Views Container -->
+    <div class="container">
+
+        <!-- 1. Authentication View -->
+        <section id="view-auth" class="view-section auth-container">
+            <!-- Login Card -->
+            <div class="glass-card" id="card-login">
+                <h2>Welcome Back</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Log in to access your cart, orders, and wishlist.</p>
+                <form onsubmit="handleLoginSubmit(event)">
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" class="input-field" placeholder="name@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" class="input-field" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Log In</button>
+                </form>
+                <div class="auth-switch">
+                    Don't have an account? <span onclick="toggleAuthCard('register')">Register Here</span>
+                </div>
+            </div>
+
+            <!-- Register Card -->
+            <div class="glass-card" id="card-register" style="display: none;">
+                <h2>Create Account</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Join Stellar E-Store and start shopping today.</p>
+                <form onsubmit="handleRegisterSubmit(event)">
+                    <div class="form-group">
+                        <label for="register-name">Full Name</label>
+                        <input type="text" id="register-name" class="input-field" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email Address</label>
+                        <input type="email" id="register-email" class="input-field" placeholder="name@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Password</label>
+                        <input type="password" id="register-password" class="input-field" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Sign Up</button>
+                </form>
+                <div class="auth-switch">
+                    Already have an account? <span onclick="toggleAuthCard('login')">Login Here</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Product Catalog View -->
+        <section id="view-catalog" class="view-section active">
+            <div class="catalog-layout">
+                <!-- Filter Sidebar -->
+                <aside class="filters-sidebar glass-card">
+                    <h3>Categories</h3>
+                    <div id="categories-list" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem;">
+                        <!-- Categories dynamically loaded -->
+                        <div class="category-item active" onclick="filterByCategory(null)" id="cat-all">
+                            All Products <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                    </div>
+
+                    <h3>Refine Price</h3>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <input type="number" id="filter-min-price" class="input-field" placeholder="Min Price" style="margin-bottom: 0.75rem;">
+                        <input type="number" id="filter-max-price" class="input-field" placeholder="Max Price">
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" onclick="applyCatalogFilters()">
+                        <i class="fa-solid fa-filter"></i> Apply Filters
+                    </button>
+                </aside>
+
+                <!-- Search & Products Area -->
+                <main>
+                    <div class="glass-card" style="padding: 1.5rem; display: flex; gap: 1rem; align-items: center;">
+                        <div style="flex-grow: 1; position: relative;">
+                            <input type="text" id="catalog-search" class="input-field" placeholder="Search for products, brands..." style="padding-left: 2.5rem;" onkeypress="handleSearchKeyPress(event)">
+                            <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 1rem; top: 1rem; color: var(--text-secondary);"></i>
+                        </div>
+                        <button class="btn btn-primary" onclick="applyCatalogFilters()">Search</button>
+                    </div>
+
+                    <div id="catalog-spinner" class="spinner" style="display: none;"></div>
+                    <div class="product-grid" id="product-grid-container">
+                        <!-- Products dynamically loaded -->
+                    </div>
+                </main>
+            </div>
+        </section>
+
+        <!-- 3. Cart View -->
+        <section id="view-cart" class="view-section">
+            <div class="glass-card">
+                <h2>Your Shopping Cart</h2>
+                <div id="cart-container">
+                    <!-- Cart content dynamically rendered -->
+                    <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">Your cart is empty. Browse the catalog to add items!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Wishlist View -->
+        <section id="view-wishlist" class="view-section">
+            <div class="glass-card">
+                <h2>My Wishlist</h2>
+                <div class="product-grid" id="wishlist-grid-container">
+                    <!-- Wishlist items loaded dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Address Book View -->
+        <section id="view-addresses" class="view-section">
+            <div style="display: grid; grid-template-columns: 1fr 400px; gap: 2rem;">
+                <!-- Saved Addresses -->
+                <div class="glass-card">
+                    <h2>Saved Addresses</h2>
+                    <div id="addresses-list-container" style="display: flex; flex-direction: column; gap: 1rem;">
+                        <!-- Addresses dynamically loaded -->
+                    </div>
+                </div>
+
+                <!-- Add New Address -->
+                <div class="glass-card">
+                    <h2>Add New Address</h2>
+                    <form onsubmit="handleAddAddress(event)">
+                        <div class="form-group">
+                            <label for="addr-street">Street Address</label>
+                            <input type="text" id="addr-street" class="input-field" placeholder="123 Main St" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="addr-city">City</label>
+                            <input type="text" id="addr-city" class="input-field" placeholder="New York" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="addr-state">State / Province</label>
+                            <input type="text" id="addr-state" class="input-field" placeholder="NY" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="addr-zip">Zip / Postal Code</label>
+                            <input type="text" id="addr-zip" class="input-field" placeholder="10001" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="addr-country">Country</label>
+                            <input type="text" id="addr-country" class="input-field" placeholder="United States" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Add Address</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Orders View -->
+        <section id="view-orders" class="view-section">
+            <div class="glass-card">
+                <h2>Your Order History</h2>
+                <div id="orders-list-container" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <!-- Orders dynamically loaded -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Admin View -->
+        <section id="view-admin" class="view-section">
+            <div class="admin-tabs">
+                <div class="admin-tab active" onclick="switchAdminTab('products')" id="tab-adm-products">Products</div>
+                <div class="admin-tab" onclick="switchAdminTab('categories')" id="tab-adm-categories">Categories</div>
+                <div class="admin-tab" onclick="switchAdminTab('orders')" id="tab-adm-orders">All Orders</div>
+            </div>
+
+            <!-- Admin Category Management -->
+            <div id="admin-sec-categories" class="glass-card" style="display: none; max-width: 500px;">
+                <h3>Create New Category</h3>
+                <form onsubmit="handleCreateCategory(event)">
+                    <div class="form-group">
+                        <label for="adm-cat-name">Category Name</label>
+                        <input type="text" id="adm-cat-name" class="input-field" placeholder="Electronics" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Save Category</button>
+                </form>
+            </div>
+
+            <!-- Admin Product Management -->
+            <div id="admin-sec-products" class="glass-card">
+                <h3>Create New Product</h3>
+                <form onsubmit="handleCreateProduct(event)" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div>
+                        <div class="form-group">
+                            <label for="adm-prod-name">Product Name</label>
+                            <input type="text" id="adm-prod-name" class="input-field" placeholder="Wireless Headset" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="adm-prod-desc">Description</label>
+                            <textarea id="adm-prod-desc" class="input-field" placeholder="Hi-Fi noise cancellation Bluetooth headset" style="height: 120px;" required></textarea>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="form-group">
+                            <label for="adm-prod-price">Price (USD)</label>
+                            <input type="number" id="adm-prod-price" step="0.01" class="input-field" placeholder="99.99" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="adm-prod-qty">Quantity in Stock</label>
+                            <input type="number" id="adm-prod-qty" class="input-field" placeholder="50" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="adm-prod-cat">Category</label>
+                            <select id="adm-prod-cat" class="input-field" required>
+                                <!-- Categories dynamically loaded -->
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Save Product</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Admin Orders Management -->
+            <div id="admin-sec-orders" class="glass-card" style="display: none;">
+                <h3>Global Orders Control Panel</h3>
+                <div id="admin-orders-list-container" style="display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1rem;">
+                    <!-- All orders dynamically loaded -->
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- 8. Product Details & Reviews Modal -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeProductModal()"><i class="fa-solid fa-xmark"></i></button>
+            <div id="modal-product-details-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <!-- Product detail layouts dynamically injected -->
+            </div>
+
+            <!-- Reviews Block -->
+            <div style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 2rem;">
+                <h3>Customer Reviews</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1rem;">
+                    <!-- Add Review Form (Visible only to authenticated users) -->
+                    <div id="add-review-container" style="display: none;">
+                        <h4>Write a Review</h4>
+                        <form onsubmit="handleReviewSubmit(event)">
+                            <div class="form-group">
+                                <label for="rev-rating">Rating (1 to 5 Stars)</label>
+                                <select id="rev-rating" class="input-field" required>
+                                    <option value="5">5 Stars (Excellent)</option>
+                                    <option value="4">4 Stars (Good)</option>
+                                    <option value="3">3 Stars (Average)</option>
+                                    <option value="2">2 Stars (Poor)</option>
+                                    <option value="1">1 Star (Very Poor)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="rev-comment">Your Comment</label>
+                                <textarea id="rev-comment" class="input-field" placeholder="Share your experience..." style="height: 100px;" required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Review</button>
+                        </form>
+                    </div>
+
+                    <!-- Reviews List -->
+                    <div>
+                        <div id="reviews-list-container" style="display: flex; flex-direction: column; gap: 1rem; max-height: 300px; overflow-y: auto;">
+                            <!-- Reviews loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Entry -->
+    <script src="app.js"></script>
+</body>
+</html>
