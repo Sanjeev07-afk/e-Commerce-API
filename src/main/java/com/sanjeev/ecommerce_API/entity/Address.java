@@ -28,7 +28,7 @@ public class Address {
     @Column(nullable = false, length = 50)
     private String state;
 
-    @Column(nullable = false, name = "zip_code", length = 15)
+    @Column(nullable = false, name = "zipCode", length = 15)
     private String zipCode;
 
     @Column(nullable = false, length = 50)

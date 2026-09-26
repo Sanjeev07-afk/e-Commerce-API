@@ -53,7 +53,7 @@ public class ProductController {
      * - Pagination: page, size
      * - Sorting: sortBy, sortDir
      */
-    @GetMapping
+    @GetMapping("/search")
     public ResponseEntity<Page<ProductResponseDto>> searchProducts(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Long categoryId,
