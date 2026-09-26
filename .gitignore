@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+# React frontend
+ecommerce-frontend/node_modules/
+ecommerce-frontend/dist/
+ecommerce-frontend/.env
+# Accidentally copied JDK
+**/oracleJdk-26/
